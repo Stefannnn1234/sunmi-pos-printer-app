@@ -95,6 +95,12 @@
             android:layout_height="wrap_content"
             android:hint="Barcode text, CODE128 (optional)" />
 
+        <CheckBox
+            android:id="@+id/autoBarcodeCheckbox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Generate barcode from title text instead" />
+
         <TextView
             android:id="@+id/textSizeLabel"
             android:layout_width="match_parent"

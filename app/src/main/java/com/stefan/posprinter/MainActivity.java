@@ -11,6 +11,7 @@ import android.os.RemoteException;
 import android.provider.MediaStore;
 import android.util.Log;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.SeekBar;
@@ -84,6 +85,13 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnPickPhoto).setOnClickListener(v -> onPickPhotoClicked());
         btnPrintPhoto.setOnClickListener(v -> onPrintPhotoClicked());
         findViewById(R.id.btnPrintLabel).setOnClickListener(v -> onPrintLabelClicked());
+
+        EditText barcodeField = findViewById(R.id.labelBarcode);
+        CheckBox autoBarcodeCheckbox = findViewById(R.id.autoBarcodeCheckbox);
+        autoBarcodeCheckbox.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            barcodeField.setEnabled(!isChecked);
+            barcodeField.setAlpha(isChecked ? 0.4f : 1f);
+        });
 
         textSizeLabel = findViewById(R.id.textSizeLabel);
         darknessLabel = findViewById(R.id.darknessLabel);
@@ -221,10 +229,20 @@ public class MainActivity extends AppCompatActivity {
         EditText titleField = findViewById(R.id.labelTitle);
         EditText subtitleField = findViewById(R.id.labelSubtitle);
         EditText barcodeField = findViewById(R.id.labelBarcode);
+        CheckBox autoBarcodeCheckbox = findViewById(R.id.autoBarcodeCheckbox);
 
         String title = titleField.getText().toString();
         String subtitle = subtitleField.getText().toString();
-        String barcode = barcodeField.getText().toString();
+        String barcode;
+        if (autoBarcodeCheckbox.isChecked()) {
+            barcode = sanitizeForBarcode(title);
+            if (barcode.isEmpty()) {
+                Toast.makeText(this, "Title has no characters a barcode can use (letters/numbers/basic punctuation)", Toast.LENGTH_LONG).show();
+                return;
+            }
+        } else {
+            barcode = barcodeField.getText().toString();
+        }
 
         if (title.trim().isEmpty() && subtitle.trim().isEmpty() && barcode.trim().isEmpty()) {
             Toast.makeText(this, "Enter at least a title", Toast.LENGTH_SHORT).show();
@@ -240,6 +258,16 @@ public class MainActivity extends AppCompatActivity {
         } catch (RemoteException e) {
             Toast.makeText(this, "Print failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
+    }
+
+    /** CODE128 only handles printable ASCII; strips anything else (accents, emoji, CJK, etc.) and trims length. */
+    private static String sanitizeForBarcode(String text) {
+        StringBuilder sb = new StringBuilder();
+        for (char c : text.trim().toCharArray()) {
+            if (c >= 0x20 && c <= 0x7E) sb.append(c);
+        }
+        String result = sb.toString().trim();
+        return result.length() > 48 ? result.substring(0, 48) : result;
     }
 
     /** Small adapter so SeekBar's 3-method listener can be used as a single lambda. */
