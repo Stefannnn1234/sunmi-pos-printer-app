@@ -12,7 +12,7 @@
         android:label="POS Printer"
         android:icon="@android:drawable/ic_menu_gallery"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light">
+        android:theme="@style/Theme.AppCompat.Light.NoActionBar">
 
         <activity
             android:name=".MainActivity"
