@@ -13,6 +13,7 @@ import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -38,9 +39,18 @@ public class MainActivity extends AppCompatActivity {
     private TextView statusText;
     private ImageView imagePreview;
     private Button btnPrintPhoto;
+    private SeekBar textSizeSeekBar;
+    private SeekBar darknessSeekBar;
+    private TextView textSizeLabel;
+    private TextView darknessLabel;
 
     private Bitmap currentBitmap;
     private Uri pendingCameraUri;
+
+    private static final String[] LEVEL_NAMES = {"Smallest", "Small", "Medium", "Large", "Largest"};
+    private static final String[] DARKNESS_NAMES = {"Lightest", "Light", "Medium", "Dark", "Darkest"};
+    // Point sizes for title text at each of the 5 slider positions; subtitle is always ~0.65x of title.
+    private static final float[] TITLE_SIZES = {22f, 28f, 36f, 46f, 58f};
 
     private final ICallback printCallback = new ICallback.Stub() {
         @Override
@@ -74,6 +84,16 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnPickPhoto).setOnClickListener(v -> onPickPhotoClicked());
         btnPrintPhoto.setOnClickListener(v -> onPrintPhotoClicked());
         findViewById(R.id.btnPrintLabel).setOnClickListener(v -> onPrintLabelClicked());
+
+        textSizeLabel = findViewById(R.id.textSizeLabel);
+        darknessLabel = findViewById(R.id.darknessLabel);
+        textSizeSeekBar = findViewById(R.id.textSizeSeekBar);
+        darknessSeekBar = findViewById(R.id.darknessSeekBar);
+
+        textSizeSeekBar.setOnSeekBarChangeListener(new SimpleSeekBarListener(progress ->
+                textSizeLabel.setText("Text size: " + LEVEL_NAMES[progress])));
+        darknessSeekBar.setOnSeekBarChangeListener(new SimpleSeekBarListener(progress ->
+                darknessLabel.setText("Darkness: " + DARKNESS_NAMES[progress])));
 
         PrinterHelper.getInstance().connect(this, new PrinterHelper.ConnectionListener() {
             @Override
@@ -211,9 +231,31 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         try {
-            PrinterHelper.getInstance().printLabel(title, subtitle, barcode, printCallback);
+            int darknessLevel = darknessSeekBar.getProgress();
+            float titleSize = TITLE_SIZES[textSizeSeekBar.getProgress()];
+            float subtitleSize = titleSize * 0.65f;
+
+            PrinterHelper.getInstance().setDarkness(darknessLevel, printCallback);
+            PrinterHelper.getInstance().printLabel(title, subtitle, barcode, titleSize, subtitleSize, printCallback);
         } catch (RemoteException e) {
             Toast.makeText(this, "Print failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
+    }
+
+    /** Small adapter so SeekBar's 3-method listener can be used as a single lambda. */
+    private static class SimpleSeekBarListener implements SeekBar.OnSeekBarChangeListener {
+        interface OnProgress { void onProgress(int progress); }
+        private final OnProgress callback;
+
+        SimpleSeekBarListener(OnProgress callback) { this.callback = callback; }
+
+        @Override
+        public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+            callback.onProgress(progress);
+        }
+        @Override
+        public void onStartTrackingTouch(SeekBar seekBar) {}
+        @Override
+        public void onStopTrackingTouch(SeekBar seekBar) {}
     }
 }

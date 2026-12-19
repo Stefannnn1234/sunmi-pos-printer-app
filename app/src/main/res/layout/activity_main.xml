@@ -95,6 +95,34 @@
             android:layout_height="wrap_content"
             android:hint="Barcode text, CODE128 (optional)" />
 
+        <TextView
+            android:id="@+id/textSizeLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Text size: Medium" />
+
+        <SeekBar
+            android:id="@+id/textSizeSeekBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="4"
+            android:progress="2" />
+
+        <TextView
+            android:id="@+id/darknessLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Darkness: Medium" />
+
+        <SeekBar
+            android:id="@+id/darknessSeekBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="4"
+            android:progress="2" />
+
         <Button
             android:id="@+id/btnPrintLabel"
             android:layout_width="match_parent"

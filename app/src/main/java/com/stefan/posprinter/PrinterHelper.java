@@ -105,17 +105,39 @@ public class PrinterHelper {
     }
 
     /**
+     * Sets thermal head heating via the standard ESC/POS "ESC 7" command:
+     * ESC 0x37 maxHeatingDots heatingTime heatingInterval
+     * Higher heatingTime = darker/bolder print (slower); lower heatingInterval = darker too.
+     * level: 0 (lightest) .. 4 (darkest).
+     */
+    public void setDarkness(int level, ICallback callback) throws RemoteException {
+        if (woyouService == null) throw new RemoteException("Printer service not connected");
+        int[] heatingTimes =     {60, 80, 100, 130, 180};
+        int[] heatingIntervals = {6,  4,  3,   2,   1};
+        int lvl = Math.max(0, Math.min(4, level));
+        byte[] cmd = new byte[]{
+                0x1B, 0x37,
+                (byte) 9,
+                (byte) heatingTimes[lvl],
+                (byte) heatingIntervals[lvl]
+        };
+        woyouService.sendRAWData(cmd, callback);
+    }
+
+    /**
      * Prints a simple label: a bold-ish title line, an optional subtitle/price line,
      * and an optional CODE128 barcode under it, then feeds paper for tearing.
+     * titleSize / subtitleSize are font point sizes the user controls from the UI.
      */
-    public void printLabel(String title, String subtitle, String barcodeData, ICallback callback) throws RemoteException {
+    public void printLabel(String title, String subtitle, String barcodeData,
+                            float titleSize, float subtitleSize, ICallback callback) throws RemoteException {
         if (woyouService == null) throw new RemoteException("Printer service not connected");
         woyouService.setAlignment(1, callback);
         if (title != null && !title.trim().isEmpty()) {
-            woyouService.printTextWithFont(title.trim() + "\n", "", 36f, callback);
+            woyouService.printTextWithFont(title.trim() + "\n", "", titleSize, callback);
         }
         if (subtitle != null && !subtitle.trim().isEmpty()) {
-            woyouService.printTextWithFont(subtitle.trim() + "\n", "", 24f, callback);
+            woyouService.printTextWithFont(subtitle.trim() + "\n", "", subtitleSize, callback);
         }
         if (barcodeData != null && !barcodeData.trim().isEmpty()) {
             woyouService.lineWrap(1, callback);
